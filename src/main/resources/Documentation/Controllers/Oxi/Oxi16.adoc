@@ -1,0 +1,961 @@
+= Oxi E16 Bitwig Extension
+
+== Modes
+
+With short pressing the SHIFT button you go into mode selection.
+A press released within 180 ms is a short press, holding SHIFT longer enters the SHIFT page of the current mode.
+Here you have 6 Modes to choose from: MIX, RMT, TR-R, LNCH, SEQ and PLAY on encoders 1-6, encoder 8 exits the DAW mode.
+Pressing one of associated encoders brings you into that mode
+
+=== MIX (Mix Mode)
+
+In Mix Mode the encoders control the mixer.
+Pushing and turning gives you fast access to the secondary Parameter
+
+- Row 1 controls Send Fx1 / Push Turn: Send Fx 4
+- Row 2 controls Send Fx2 / Push Turn: Send Fx 5
+- Row 3 controls Send Fx3 / Push Turn: Send Fx 6
+- Row 4 Volume / Panning
+
+*Mix Mode SHIFT*
+
+To enter SHIFT Mode, you have to hold SHIFT button.
+Releasing it takes you back.
+
+[cols="1,1,1,1,1"]
+|===
+|  | 1 |  2 |  3 | 4
+
+| *Row 1*
+| Toggle between Solo/Mute and Arm/STop
+|
+| Navigate Scenes (Pressing the Encoder launches the currently focussed Scene)
+| Select Track / Press and turn: Navigate Track View
+
+| *Row 2* mute/solo
+4+^| toggle *Solo Tracks*
+| *Row 2* arm/stop
+4+^| toggle *Arm Tracks*
+
+| *Row 3* mute/solo
+4+^| toggle *Mute Tracks*
+| *Row 3* arm/stop
+4+^| *Stop Tracks*
+
+| *Row 4*
+4+^| *Volume / Pan*
+
+|===
+
+*TODOS*
+
+* [x] Show name of the Sends across the row
+* [x] Figure out what to do with pressing encoders
+* [x] Press-Hold + Turn FX1/F2 could alternatively change Fx3/F4
+* [ ] Need a way to select other FX
+* [x] Indicate selected Track
+* [x] Indicate Panning
+
+=== RMT (Remote Mode)
+
+In this mode you control Device, Track or Project Remotes.
+Currently there is no shift function.
+
+[cols="1,1,1,1,1"]
+|===
+|  | 1 |  2 |  3 | 4
+
+| *Row 1* Navigation
+|  Select focussed Device
+| Select Remote Parameter Bank
+|
+| Select focussed track
+
+| *Row 2*
+4+^| Not Assigned
+
+| *Row 3*
+| Remote 1
+| Remote 2
+| Remote 3
+| Remote 4
+
+| *Row 4*
+| Remote 5
+| Remote 6
+| Remote 7
+| Remote 8
+|===
+
+*TODOS*
+
+* [x] Bug: SHIFT clear Display
+* [ ] USE SHIFT Mode Symbols for better context
+* [ ] Shift still hast to show Changes
+* [ ] Figure out what to do with row 2
+* [ ] Use different Fonts for Overlay
+* [ ] Pressing Encoder should Reset Parameter
+* [ ]
+
+=== TR-R (Track Remotes)
+
+This mode gives you access to the Track Remotes of 4 tracks in the track view at once.
+Each column represents Track Remotes 1-4. If the tracks have no Remotes assigned the encoders will be dark.
+
+*TR-R Mode SHIFT*
+
+To enter SHIFT Mode, you have to hold SHIFT button.
+Releasing it takes you back.
+
+[cols="1,1,1,1,1"]
+|===
+|  | 1 |  2 |  3 | 4
+| *Row 1*
+| Play
+|
+| Navigate Scenes (Pressing the Encoder launches the currently focussed Scene)
+| Select Track
+
+| *Row 2*
+4+^| toggle *Solo Tracks*
+
+| *Row 3*
+4+^| toggle *Mute Tracks*
+
+| *Row 4*
+4+^| *Volume / Pan*
+|===
+
+*TODOS*
+
+* [ ] Figure out other Stuff for Shift Mode
+
+=== LNCH (Clip Launcher)
+
+This is the clip launcher mode in which the encoders press function is mainly used.
+The SHIFT layer gives you access to Scene launching, navigation and a few transport function.
+The layout of this mode depends on if you are in Arranger or Launcher View in Bitwig.
+The clips are layed out accordingly.
+
+Turning the bottom Encoder lets you modify the volume although this only visualized in the display and not with LED rings of the encoders as these show the state of the clips
+
+*Mix Mode SHIFT*
+
+To enter SHIFT Mode, you have to hold SHIFT button.
+Releasing it takes you back.
+
+==== SHIFT LAYOUT Arranger layout
+
+[cols="1,1,1,1,1"]
+|===
+|  | 1 |  2 |  3 | 4
+| *Row 1*
+| Scene 1 launching
+| Scene 2 launching
+| Scene 3 launching
+| Scene 4 launching
+
+| *Row 2*
+|
+|
+| Navigate Scenes (Pressing the Encoder launches the currently focussed Scene)
+| Select Track / Press and turn: Navigate Track View
+
+| *Row 3* (Transport)
+|
+| toggle Automation overdub
+| toggle Clip overdub
+| Play
+
+| *Row 4* (Transport)
+|
+|
+|
+| Stop All Clips
+|===
+
+The Play ring is green while the transport plays and very dim green while it is stopped, Clip overdub red when on and dim red when off.
+The same goes for the Play and overdub encoders in the other modes.
+
+==== SHIFT LAYOUT Launcher layout
+
+[cols="1,1,1,1,1"]
+|===
+|  | 1 |  2 |  3 | 4
+| *Row 1*
+| Scene 1 launching
+|
+| Navigate Scenes (Pressing the Encoder launches the currently focussed Scene)
+| Select Track / Press and turn: Navigate Track View
+
+| *Row 2*
+| Scene 2 launching
+|
+|
+|
+
+| *Row 3* (Transport)
+| Scene 3 launching
+| toggle Automation overdub
+| toggle Clip overdub
+| Play
+
+| *Row 4* (Transport)
+| Scene 4 launching
+|
+|
+| Stop All Clips
+|===
+
+== Sequencer
+
+A step sequencer for the launcher clip selected in Bitwig.
+Enter it with encoder 5 in mode selection (short press SHIFT).
+
+The 16 encoders are the 16 steps of the current page, read left to right, top to bottom.
+
+*Display*
+
+* Grid: name of the lowest note of each step in a small font, a `.` after the name means the step holds more notes (chord).
+In a lane the grid shows bars instead, see <<Focus Note and Sequencer Type>>, in the chord sequencer the chord name or the lowest note with a dot, see <<Chord Sequencer>>.
+* Header: two rows above the grid, separated from it by a line.
+** Top row: icon of the sequencer type on the left, focus note and grid resolution in the center (e.g. `C3 - 1/16`), page and number of pages on the right (e.g. `2/4`).
+For a drum device the focus note shows the shortened name of the drum pad, the note number if the pad is empty.
+** Bottom row: icon and short name of the current edit mode on the left, track and clip on the right (e.g. `Bass:Clip 1`).
+In Copy mode a full copy buffer takes the place of the mode name, see <<Copy>>.
+Track and clip are shortened to the room left, the track to 2-6 characters.
+The clip shows `<empty>` for an empty slot, and `Slot n` for a clip without a name.
+
+*Step lights*
+
+[cols="1,2"]
+|===
+| Off | empty step or step outside the clip loop
+| Dim white | step with notes
+| Very dim, slightly blue | step a note started earlier is still held through (sustain), no note starts in it
+| White | step currently playing
+|===
+
+If a step holds both starting and sustained notes, it is shown as a step with notes.
+
+*Placing and removing notes*
+
+* Empty or sustain-only step: places a note with the placement note, the last velocity dialed in Velocity mode (100 initially) and a length of one step.
+* Step with notes: removes all its notes.
+
+What triggers this depends on the edit mode:
+
+* Note mode: a click, pressed and released within 300 ms without turning the encoder.
+Pressing and turning transposes by octaves instead.
+* Copy mode: never, see <<Copy>>.
+* Length mode: a click on an empty step places a note with the length last dialed in Length mode, one step initially.
+A click on a step whose notes are one step long removes them, a click on longer or shorter notes sets them to one step.
+* Offset mode: a click on an empty step places a note.
+A click on a step whose notes are on the grid position removes them, a click on moved notes puts them back on the grid position.
+* Chance mode: a click on an empty step places a note.
+A click on a step whose notes have a chance of 100% removes them, a click on notes with less sets the chance to 100%.
+* Repeat mode: a click on an empty step places a note.
+A click on a step whose notes have no repeats (1) removes them, a click on notes with repeats sets them back to 1.
+* Recurrence mode: a click on an empty step places a note, a click on a step with notes removes them, see <<Recurrence>>.
+* Occurrence mode: a click on an empty step places a note.
+A click on a step whose notes have the condition Always removes them, a click on notes with another condition sets it back to Always.
+* All other modes: pressing the step.
+
+In the chord sequencer a click places and removes in all modes that do, holding a step opens the chord grid instead, see <<Chord Sequencer>>.
+
+The placement note, also called focus note, is the lowest note of the step last pressed or transposed.
+It starts at C3 (MIDI 60) and can be set on the SHIFT page, see <<Focus Note and Sequencer Type>>.
+
+If the selected clip slot of the track is empty, placing a note first creates a one bar clip in it (by the time signature of the project), the note is placed as soon as Bitwig has created the clip.
+If no slot of the track is selected, the clip is created in the first empty slot.
+With a coarse grid resolution the clip gets as many bars as needed to contain the step, e.g. 3 bars for step 9 at 1/4 in 4/4.
+
+=== Edit Modes
+
+Turning a step encoder edits the notes starting in the step according to the edit mode, sustained notes are not affected.
+If a step holds several notes, all of them get the value of the lowest note.
+Select the mode with encoders 9-16 in the SHIFT page, see <<Selecting the Edit Mode>>.
+
+[cols="2,1,4,3"]
+|===
+| Mode | Color | Turning / Pressing | Ring
+
+| *Note*
+| Blue
+| Transposes the notes by one degree of the selected scale and root key. Notes outside the scale snap to the next scale note.
+Pressing and turning transposes by octaves.
+Notes of a chord that land on the same key are merged into one.
+Nothing moves if a note would leave the MIDI range or collide with a note of another step.
+For a step with several notes an overlay lists them in one row, lowest first, e.g. `C3 E3 G3`, below the chord name if it is recognized, see <<Chord Names>>.
+Holding a step copies it to the steps pressed while it is held, see <<Copy>>.
+In a lane turning does not transpose, see <<Focus Note and Sequencer Type>>.
+In the chord sequencer holding a step opens the chord grid instead, see <<Chord Sequencer>>.
+| Lit at the pitch classes of the notes, the held copy source blinks
+
+| *Copy*
+| Turquoise
+| Copies steps directly or through a copy buffer, see <<Copy>>.
+Turning only navigates: encoder 4 scrolls the pages, in a lane encoder 1 changes the focus note.
+| Lit at the pitch classes of the notes, the copy source and the step in the buffer blink
+
+| *Length*
+| Green
+| Changes the note length in 1/4 step increments, pressing and turning in 1/32 step increments (fine).
+A length between quarter steps first snaps to the next quarter step in the turning direction.
+The length goes up to 16 steps of the grid resolution (1 bar at 1/16, 2 bars at 1/8), notes longer than that count as the maximum.
+The last length dialed is also the length of notes placed afterwards in any mode, like the velocity.
+A click (released within 300 ms without turning) on an empty step places a note of that length.
+On a step with notes it sets the length to one step of the grid resolution, notes placed afterwards are one step long again, or removes the notes if they already are one step long.
+An overlay shows the new length in steps, e.g. `2.25 x 1/16`.
+| Fills up to the length, full at 16 steps
+
+| *Offset*
+| Orange
+| Moves the notes before or after the grid position.
+A note is always shown in the step of the grid position it is closest to.
+A click (released within 300 ms without turning) on an empty step places a note.
+On a step with notes it puts them back on the grid position, or removes them if they already are on it.
+| Bipolar: two white top LEDs on the grid, fills to the side of the offset
+
+| *Chance*
+| Purple
+| Changes the note chance in 5% increments, pressing and turning in 1% increments.
+A click (released within 300 ms without turning) on an empty step places a note.
+On a step with notes it sets the chance to 100%, or removes the notes if it already is 100%.
+In the chord grid a click on a note's slot toggles its chance between 100% and 0%, as a slot can't remove the note.
+An overlay shows the step number within the clip, the note of the step and the new chance, e.g. `Chance Step 5` / `C3 75%`.
+| Fills up to the chance
+
+| *Recurrence*
+| Cyan
+| Steps through the recurrence masks of the current length
+| LEDs 5-12: the recurrence slots, see below
+
+| *Occurrence*
+| Amber
+| Steps through the occurrence conditions of the notes: Always, First pass, Not first pass, Prev played, Prev skipped, Prev chan played, Prev chan skipped, Prev key played, Prev key skipped, Fill, Not fill.
+A click (released within 300 ms without turning) on an empty step places a note.
+On a step with notes it sets the condition back to Always, or removes the notes if it already is Always.
+Notes placed in the mode get the condition last dialed, setting a step back to Always makes new notes Always again.
+Leaving the mode forgets it.
+An overlay shows the condition, e.g. `Occurrence Step 5` / `First pass`.
+| One point marks the condition
+
+| *Velocity*
+| Coral
+| Changes the velocity in 64 increments.
+The last value dialed is remembered and used for the notes placed afterwards.
+Turning an empty step changes only this remembered velocity.
+An overlay shows the velocity (1-127).
+| Fills up to the velocity
+
+| *Release Velocity*
+| Lime
+| Changes the note off velocity in 64 increments
+| Fills up to the velocity
+
+| *Velocity Spread*
+| Indigo
+| Changes the random variation of the velocity in 64 increments from 0 to 1
+| Fills up to the spread
+
+| *Timbre*
+| Pink
+| Changes the timbre in 64 increments from -1 to 1
+| Bipolar: two white top LEDs at 0, fills from the top to the side of the value
+
+| *Pressure*
+| Dark green
+| Changes the pressure in 64 increments
+| Fills up to the pressure
+
+| *Repeat*
+| Yellow
+| Changes the number of repeats (hits within the note length) from 1 to 16, pressing and turning goes beyond 16 up to 64.
+Turning without pressing only lowers a count above 16.
+A click (released within 300 ms without turning) on an empty step places a note.
+On a step with notes it sets the repeats back to 1 (no repeats), or removes the notes if they already are 1.
+An overlay shows the step number within the clip, the note of the step and the repeats, e.g. `Repeat Step 5` / `C3 4x`.
+| Fills half the ring from the top: the hits clockwise, the rates (1/2, 1/3 ...) counterclockwise in pale yellow, full at 16x and 1/16. Beyond that the half is crimson, for the rates a more bluish crimson
+
+| *Repeat Curve*
+| White
+| Changes the timing curve of the repeats in 64 increments from -1 to 1.
+An overlay shows the value as signed percent, e.g. `Repeat Curve` / `+25%`.
+| Bipolar: two white top LEDs at 0, fills from the top to the side of the value
+
+| *Repeat Velocity End*
+| Crimson
+| Changes the velocity change towards the last repeat (`repeatVelocityEnd`) in 64 increments from -1 to 1.
+An overlay shows the value as signed percent.
+| Bipolar: two white top LEDs at 0, fills from the top to the side of the value
+
+| *Repeat Velocity Curve*
+| Teal
+| Changes the curve of the velocity change over the repeats (`repeatVelocityCurve`) in 64 increments from -1 to 1.
+An overlay shows the value as signed percent.
+| Bipolar: two white top LEDs at 0, fills from the top to the side of the value
+|===
+
+All rings show the step light in the background.
+
+=== Selecting the Edit Mode
+
+Encoders 9-16 of the SHIFT page give direct access to the edit modes, see <<Sequencer SHIFT>> for their order.
+Each cell shows the icon of its mode, its ring the mode color, bright for the current mode and dim for the others.
+The current mode is shown inverted on the screen, its icon is in the title bar.
+
+* Pressing an encoder selects its mode.
+* Encoders with several modes (Repeat, Recurrence, Timbre and Velocity) show one of them.
+Turning such an encoder changes the shown mode, pressing selects it.
+If the shown mode is already the current mode, pressing selects the next mode of the encoder, after the last one the first (round robin).
+If one of its modes is the current mode, turning also selects the mode that comes up (Recurrence). On the Repeat, Timbre and Velocity encoders turning changes all notes while the shown mode is the current mode, there pressing selects the next mode.
+* Turning the Length, Chance, Repeat, Timbre or Velocity encoder while its mode is the current mode changes all notes of the clip at once, or of the page, see <<Sequencer SHIFT>>.
+* Releasing SHIFT goes back to the step encoders in the selected mode.
+* Selecting another mode while in Copy mode clears the copy buffer.
+
+[cols="1,1,3"]
+|===
+| Encoder | Modes | Colors
+
+| 10 (Repeat)
+| Repeat, Repeat Curve, Repeat Velocity End, Repeat Velocity Curve
+| Yellow, white, crimson, teal
+
+| 11 (Recurrence)
+| Recurrence, Occurrence
+| Cyan, amber
+
+| 12 (Timbre)
+| Timbre, Pressure
+| Pink, dark green
+
+| 13 (Note)
+| Note, Copy
+| Blue, turquoise
+
+| 16 (Velocity)
+| Velocity, Velocity Spread, Release Velocity
+| Coral, indigo, lime
+|===
+
+=== Recurrence
+
+Recurrence plays the notes of a step only in some passes of a cycle of 1 to 8 loop passes.
+In Recurrence mode, a click (released within 300 ms without turning) on an empty step places a note, a click on a step with notes removes them.
+Notes placed in the mode get the recurrence last dialed (mask and length of any step edited since entering the mode).
+Leaving the mode forgets it, entering it again places notes without recurrence.
+Holding a step with notes longer shows its slots instead, see below.
+
+The ring LEDs 5-12 are the slots of the cycle, the other LEDs show the step light:
+
+[cols="1,2"]
+|===
+| Off | the step has no notes
+| Very dim yellow | slot outside the recurrence length
+| Very dim cyan | the notes do not play in this pass
+| Cyan | the notes play in this pass
+|===
+
+* Turning a step: steps through the possible masks of the current length.
+* Holding a step with notes: shows its slots on the other half of the encoders, encoders 9-16 for steps 1-8, encoders 1-8 for steps 9-16.
+Pressing one of these encoders toggles its slot, pressing one beyond the length extends the length up to it.
+* Turning the first of these encoders (encoder 9 for steps 1-8, encoder 1 for steps 9-16): changes the length from 1 to 8.
+* Turning the held step itself does the same.
+
+Only one step can be edited at a time.
+
+In the chord sequencer holding a step opens the chord grid with the recurrence of each note instead, see <<Chord Sequencer>>.
+
+=== Copy
+
+Copy mode copies all notes of a step with all their values: velocity, length, chance, repeats and repeat curves, offset, timbre, pressure, release velocity, velocity spread, recurrence and occurrence.
+A copy replaces the notes of the target step, it does not merge with them.
+The step encoders do not place or remove notes in Copy mode.
+
+*Direct copy*
+
+* Hold a step with notes, it becomes the copy source and its ring blinks.
+* Press other steps while holding it: each gets a copy, the overlay shows e.g. `Copy` / `Step 3 to 6`.
+* Holding an empty step does nothing, the next step pressed while it is held becomes the source instead.
+
+In Note mode of the melody sequencer direct copy works the same way, the source has to be held for 150 ms first.
+Two quick clicks that overlap still place or remove two steps.
+The copy takes the notes as they are when the target is pressed, so a source transposed while held is copied with its new notes.
+Note mode has no copy buffer, a click there places or removes notes.
+Note mode of the chord sequencer has no direct copy, holding a step opens the chord grid.
+
+*Copy buffer*
+
+The buffer keeps a step across pages, clips and tracks.
+
+* Hold a step with notes for 500 ms without pressing another step or turning it.
+Once held long enough its ring lights up in the mode color, on release the step goes into the buffer and the overlay shows `Copied to buffer` with its notes.
+* While the buffer is full, a click on any step pastes the buffer there, the overlay shows e.g. `Paste` / `Step 9`.
+The buffer stays full, the same step can be pasted several times.
+* In a lane the lowest note of the buffer is pasted on the focus note with all its values, e.g. to copy a kick step to the snare lane.
+* The header shows the buffer next to the Copy icon, e.g. `Buf:C3 E3+1` for the first two notes and the number of the others, in a lane the name of the drum pad.
+* The ring of the step in the buffer blinks while it is visible in the clip it was copied from.
+
+The buffer is replaced by holding another step with notes for 500 ms, and cleared by holding an empty step for 500 ms (overlay `Buffer` / `Cleared`) or by selecting another mode.
+Scrolling, changing the clip or track and pressing SHIFT keep it.
+
+=== Sequencer SHIFT
+
+Hold SHIFT to enter the SHIFT page, release it to go back.
+The grid shows each encoder's value, turning shows the full value in an overlay.
+The encoders are numbered 1-16, left to right, top to bottom.
+
+[cols="1,1,1,1,1"]
+|===
+|  | 1 |  2 |  3 | 4
+
+| *Row 1*
+| *Page* (1): turn moves through the clip page by page, pressing moves to the next page and from the last back to the first
+| *Focus Note / Sequencer Type* (2): turn changes the focus note, press and turn by octaves, click cycles melody / lane / chord
+| *Slot* (3): turn moves back and forth through the clip slots of the track, empty ones included. Pressing stops the track while the clip plays and launches the selected slot otherwise. An empty slot gets an empty clip of one bar, which is launched; no recording is started.
+The ring shows the state like the clip launcher: clip color (dimmest gray for an empty slot), blinking fast while a launch is queued, green alternating with the clip color while playing, alternating green and clip color fast while a stop is queued, red while recording.
+The cell shows a play or a stop symbol (what pressing does), `SLT` and a left and a right arrow
+| *Track* (4): select track
+
+| *Row 2*
+| *Scale / Root* (5): turn changes the scale, press and turn the root key, a click turns the scale on and off (chromatic)
+| *Undo / Redo* (6): turning right selects undo, turning left redo, the cell shows a small arrow icon turning back to the left (undo) or to the right (redo), without an overlay. Pressing does the selected one and shows an overlay `Undo` or `Redo`, nothing happens while there is nothing to undo or redo. The ring is orange for undo and cyan for redo, very dim while there is nothing to undo or redo
+| *Grid Resolution* (7)
+| *Clip Length* (8): turn changes the length in whole bars (by the time signature of the project), press and turn in beats down to 1 beat. A click doubles the clip content
+
+| *Row 3*
+| *Chance* (9): when current, turning changes the chance of all notes
+| *Repeat* (10), turning selects Repeat, Repeat Curve, Repeat Velocity End or Repeat Velocity Curve. When one of them is current, turning changes that value of all notes (the repeats from 1/128 to 128x, pressing and turning in steps of 8), pressing selects the next one
+| *Recurrence* (11), turning selects Recurrence or Occurrence
+| *Timbre* (12), turning selects Timbre or Pressure. When one of them is current, turning changes that value of all notes, pressing selects the other one
+
+| *Row 4*
+| *Note* (13), pressing selects Note or Copy. While Note is the current mode, turning transposes all notes of the clip (or of the page, see below) by one scale degree, pressing and turning by octaves, the overlay shows the total since shift was pressed in degrees, an octave counting as the degrees of the scale (not in a lane, where turning does nothing). Pressing selects Copy while Note is current. Turning does nothing while Copy is current, press to go back to Note
+| *Length* (14): when current, turning changes the length of all notes in quarter steps, pressing and turning in 1/32 steps
+| *Offset* (15)
+| *Velocity* (16), turning selects Velocity, Velocity Spread or Release Velocity
+|===
+
+* Scales: the scales of Bitwig in its order, from Major to Minor Triad.
+Scale and root key are the ones of the project in Bitwig: changing them on the E16 changes them in Bitwig and the other way round.
+A change made in Bitwig shows an overlay only while the scale is on, a change made on the E16 always does.
+Root keys go from C to B.
+* Bitwig has no chromatic scale, a click on the encoder turns the scale off instead, all keys are then in the scale.
+The selected scale and root key are kept and come back with the next click.
+Turning the encoder while the scale is off turns it on with the selected scale.
+The scale starts off (chromatic). The document setting `Scale mode` in the controller panel of Bitwig (`Chromatic` or `Scale`) stores whether the scale is on with the project, it is shared by the sequencer and the play mode.
+* The Scale / Root cell shows the root key above the short name of the scale in a small font, `Chromatic` over both lines while the scale is off.
+The ring lights the notes of the scale in yellow and the root in pink, all notes while the scale is off.
+* Grid resolutions: 1/2, 1/4, 1/8, 1/16 (default), 1/32, 1/4T, 1/8T, 1/16T.
+* The Page cell shows the current page and the number of pages (`2/4`), like the overview.
+Overlays show the position as beat time.
+* A clip length that does not fill the last page still counts it as a page.
+* Clip length by bars: a length between bars moves to the next whole bar in the turning direction.
+Turning down never goes below one bar, a clip of one bar or less keeps its length.
+* Changing all notes (Note, Length, Chance, the repeat, the timbre and the velocity encoders): affects the notes of the whole clip inside its loop, in a lane only the notes of the focus note, in the chord sequencer all notes of the chords.
+The document setting `Sequencer ALL edit` in the controller panel of Bitwig selects `Whole Clip` (default) or `View`, with `View` only the notes of the visible page are changed.
+With `Whole Clip` the first 512 steps of the clip are reached, 32 bars of 4/4 at a grid of 1/16.
+The overlay shows the range of the new values (min - max), a single value if they are all the same, e.g. `All Lengths` / `1 - 2.25 x 1/16` or `All Chance` / `75%`.
+
+==== Focus Note and Sequencer Type
+
+The focus note is the key of newly placed notes, see above.
+Its cell shows the note with octave (e.g. `C#3`) in a small font above the icon of the sequencer type, its ring marks the pitch class.
+For a drum device the cell and the overlay show the shortened name of the drum pad, the note if the pad is empty.
+The icon of the sequencer type is also shown at the left of the header, on the SHIFT page and on the normal page.
+
+[cols="1,1,3"]
+|===
+| Type | Icon | Description
+
+| *Melody*
+| Notes at different heights
+| The sequencer as described above. White ring
+| *Lane*
+| Hits on a single lane
+| Drum sequencer that only shows and edits the focus note. Orange ring
+| *Chord*
+| Two chords of stacked note bars
+| Each step is a chord whose notes can be edited one by one, see <<Chord Sequencer>>. Teal ring
+|===
+
+In lane mode:
+
+* All step encoders and modes act on the focus note only, notes on other keys stay in the clip untouched.
+Changing the focus note switches the lane.
+* Step cells show no note names, the steps all hold the same note.
+Instead a filled bar marks a step with the focus note, an outlined bar a step that only holds notes on other keys, an empty step shows nothing.
+* Note mode does not transpose and has no direct copy.
+Encoder 1 changes the focus note one step within the selected scale, encoder 4 scrolls one page per detent, pressed or not.
+Turning the other encoders does nothing, pressing still places and removes steps.
+* A step on the lane cannot be placed where a note on the same key belongs to the neighbouring step through its offset, as in melody mode.
+
+In note mode of the melody and chord sequencer, turning a step encoder also sets the focus note to the lowest note of the step.
+
+The sequencer type switches automatically: to *Lane* when the first instrument of the selected track is a drum machine, to the last melodic type (*Melody* or *Chord*, initially *Melody*) when it is not.
+A click on the focus note encoder overrides this until the next change of the instrument.
+
+=== Chord Sequencer
+
+The chord sequencer treats each step as a chord whose notes (voices) can be edited one by one.
+Select it by cycling the sequencer type with a click on the focus note encoder, see <<Focus Note and Sequencer Type>>.
+Without holding a step it works like the melody sequencer: turning a step edits all notes of its chord, in Note mode it transposes the whole chord in the scale and sets the focus note to the root.
+
+*Display*
+
+* Grid: the short chord name of each step, e.g. `Am7`, see <<Chord Names>>.
+A chord without a known name, or whose short name does not fit, shows its lowest note followed by a dot, e.g. `A2.`, a single note only its name.
+Two notes show the lowest note and the interval between them, e.g. `C-m3`, `C-M3`, `C-P4`, `C-TT` (tritone), `C-m6`. The hyphen tells it from a chord like `Cm6`.
+* The SHIFT functions that change all notes (Length and Chance) change all notes of the chords of the clip, or of the page with the `Sequencer ALL edit` setting `View`.
+
+*Chord grid*
+
+Holding a step with notes opens the chord grid on the other half of the encoders, like the recurrence slots: encoders 9-16 for steps 1-8, encoders 1-8 for steps 9-16.
+The grid appears once the step is held for 200 ms, so setting steps with quick clicks does not flash it.
+On the screen the grid takes the place of the step cells, framed to mark it as a temporary editor, its two rows of four slots get the height of two step rows each.
+Its 8 slots are the notes of the chord, lowest first, read left to right, top to bottom:
+
+* Slot 1: the root, `Root` above its note.
+* Slots 2-8: the other notes, sorted by pitch, so slot n always holds the nth lowest note.
+* Each slot has two lines in a small font, the next empty slot shows a `+`.
+* A chord with more than 8 notes shows its lowest 8, the others are kept and move with the chord.
+
+While the grid is open:
+
+* Turning the held step in Note mode selects the chord quality, see below. In the other modes it does nothing.
+* The other encoders on the half of the held step do nothing.
+* Only one step can be edited at a time.
+* The title bar shows the chord while the grid is shown, e.g. `Chord: Am7` or `Chord: C/E`, two notes as `Chord: C-m6`, any other as the lowest note with a dot.
+It follows the edits.
+Short messages, e.g. when a note is taken, replace it for a second.
+
+*Note mode*
+
+* Click a step (released within 300 ms without editing): an empty step gets a chord, see below, a step with notes is removed.
+* Hold a step: on an empty step the chord is placed at once and the grid opens.
+Releasing after holding longer than 300 ms or after any edit keeps the chord.
+* Slot 1 shows the root note, e.g. `A2`.
+Turning moves the root alone one degree of the scale, up it stops one degree before the second note and never pushes it.
+Pressing and turning transposes the whole chord one degree of the scale.
+Nothing moves if a note would leave the MIDI range or collide with a note of another step.
+A click does nothing.
+* Slots 2-8 show the offset to the root in semitones and the note, e.g. `+3` / `C3`.
+Turning moves the note one degree of the scale, pressing and turning one semitone (chromatic).
+A note outside the scale first snaps to the next scale note in the turning direction.
+* Push rule: a note that reaches its neighbour pushes it ahead, by a scale degree when turning, by a semitone when pressing and turning.
+E.g. in `C2 E2 G2` turning slot 2 up gives `C2 F2 G2`, then `C2 G2 A2`.
+Notes never pass each other, so the order stays sorted.
+Turning back does not bring pushed notes back.
+* Turning down pushes the notes below, but never the root: when the notes below are stacked right above the root, nothing moves.
+* A note pushed out of the MIDI range is removed from the chord.
+Nothing moves if a note would collide with a note of another step.
+* Turning the held step selects the chord quality, starting with the quality of the current notes.
+The lowest note stays the root, the other notes are replaced by the notes of the quality, in root position and independent of the scale: major, `m`, `dim`, `aug`, `sus2`, `sus4`, `5`, `6`, `m6`, `7`, `maj7`, `m7`, `m7b5`, `dim7`, `add9`, `9`.
+A chord without one of these qualities starts with major when turning up and with `9` when turning down.
+The end of the list is a limit, it does not wrap.
+The overlay shows the name, e.g. `Cm7`.
+Nothing changes if a note would collide with a note of another step or be above the MIDI range.
+* Click the next empty slot, the one right after the last note and dimly lit: adds the next scale note above the highest note.
+The further empty slots do nothing, a full grid has no next empty slot.
+Nothing is added when no scale note fits or the key is taken by another step, an overlay tells why.
+* Click a note in slots 2-8: removes it, the notes above move down one slot.
+* A new note copies all values of the root: velocity, length, chance, repeats, offset and the others.
+* Edits show no overlay, the grid shows the chord. Only a click that cannot add a note shows why in an overlay.
+
+[cols="1,2"]
+|===
+| Ring | Meaning
+
+| Slot 1 | pitch class of the root, bright
+| Slots 2-8 | pitch class of the note
+| Next empty slot | dim, a click adds a note here
+| Further empty slots | off, a click does nothing
+|===
+
+*Chord shape*
+
+The chord placed on an empty step is the last edited chord shape, its root on the focus note.
+This holds for holding an empty step in Note mode and for a click on an empty step in the modes that place notes.
+The shape is stored as scale degrees above the root, a note outside the scale keeps its semitone offset to its scale degree.
+Placed on another root it stays in the scale, e.g. `A C E` becomes `C E G` on C in C major, and it follows a change of the scale.
+The shape is updated when a held step is released after notes were moved, added or removed in Note mode, value edits in the other modes keep it.
+Initially, and until the first edit, it is a single note, as in the melody sequencer.
+If the root is outside the scale, when storing or placing, the shape uses the semitone offsets it had when it was stored.
+Notes of the shape beyond the MIDI range or on a key taken by another step are left out.
+A step placed in an empty clip slot only gets the root, the clip is created first.
+
+*Other edit modes*
+
+Holding a step with notes opens the chord grid with the value of each note in the current mode, e.g. `E2` / `96` in Velocity mode.
+Turning a slot changes the value of that note only, with the turning and pressing rules of the mode.
+Empty slots are off, notes cannot be added or removed.
+The rings show the values as the step rings do.
+While the grid is open the edits show no overlay, the grid shows the values.
+
+* Placing and removing notes needs a click (released within 300 ms without editing) in all modes that place on press in the melody sequencer.
+Holding an empty step does nothing.
+* In the modes with a click of their own, a click on a step does it for the whole chord, a click on a slot for that note only: Length sets one step, Chance toggles, Repeat sets 1, Occurrence sets Always, Recurrence sets always.
+In the other modes a click on a slot does nothing.
+* Offset per note strums the chord.
+* Recurrence: turning a slot steps through the masks of the current length, pressing and turning changes the length from 1 to 8, a click sets the note back to always (recurrence off).
+The ring LEDs 5-12 of each slot show the recurrence slots of its note, as for a step.
+The recurrence slot editor of the melody sequencer is not available on a held step.
+* Values in the slots: velocity 1-127, length in steps, offset, timbre and the repeat curves as signed percent, chance, pressure, release velocity and velocity spread as percent, repeats as e.g. `4x`.
+Occurrence in short form: `Alw`, `1st`, `!1st`, `PrPl` / `PrSk` (previous played / skipped), `PCPl` / `PCSk` (previous on the channel), `PKPl` / `PKSk` (previous on the key), `Fill`, `!Fill`.
+Recurrence as its loop passes up to 5 passes (e.g. `X-X-`), above as passes played / length (e.g. `3/8`).
+* Copy mode works as in the melody sequencer, the whole chord is copied.
+
+==== Chord Names
+
+The chords of the steps are recognized by their pitch classes, octaves and doubled notes do not matter.
+The lowest note is tried as root first, then the other notes from low to high.
+An inversion is named after its root with the lowest note after a slash, e.g. `C/E`.
+The overlays show the full name, the step cells the short name without the bass, up to 5 characters.
+The black keys follow the scale: with the scale filter on, a scale whose key signature has flats (e.g. C minor, which belongs to Eb major) spells them with flats, e.g. `Eb/G`, `Bbm7`, otherwise with sharps, e.g. `D#/G`.
+With the filter off, chords are always spelled with sharps. This applies to the chord names, the interval labels and the note lists in the chord overlays.
+
+[cols="2,1,1,2"]
+|===
+| Chord | Name | Short | Intervals above the root
+
+| Major | `C` | `C` | 3rd, 5th
+| Minor | `Cm` | `Cm` | minor 3rd, 5th
+| Diminished | `Cdim` | `Co` | minor 3rd, diminished 5th
+| Augmented | `Caug` | `C+` | 3rd, augmented 5th
+| Suspended 4th / 2nd | `Csus4` / `Csus2` | `Cs4` / `Cs2` | 4th or 2nd, 5th
+| Power chord | `C5` | `C5` | 5th
+| Dominant 7th | `C7` | `C7` | 3rd, 5th, minor 7th
+| Major 7th | `Cmaj7` | `CM7` | 3rd, 5th, major 7th
+| Minor 7th | `Cm7` | `Cm7` | minor 3rd, 5th, minor 7th
+| Minor major 7th | `CmMaj7` | `CmM7` | minor 3rd, 5th, major 7th
+| Half diminished | `Cm7b5` | `Cm7-` | minor 3rd, diminished 5th, minor 7th
+| Diminished 7th | `Cdim7` | `Co7` | minor 3rd, diminished 5th, diminished 7th
+| 7th suspended 4th | `C7sus4` | `C7s4` | 4th, 5th, minor 7th
+| 6th / minor 6th | `C6` / `Cm6` | `C6` / `Cm6` | (minor) 3rd, 5th, 6th
+| Added 9th | `Cadd9` / `Cmadd9` | `Ca9` / `Cma9` | 9th, (minor) 3rd, 5th
+| 9th | `C9` / `Cmaj9` / `Cm9` | `C9` / `CM9` / `Cm9` | the 7th chords with a 9th
+|===
+
+Dominant, major and minor 7th chords are also recognized without their 5th.
+
+=== NoteStep Values to be Implemented
+
+The Bitwig API `NoteStep` offers more note values than the edit modes cover.
+Implemented so far: velocity, release velocity, velocity spread, length (duration), offset, chance, timbre, pressure, recurrence, occurrence, the repeat count, repeat curve, repeat velocity end and repeat velocity curve.
+Whether the remaining ones will be implemented remains to be seen.
+
+[cols="2,3,4"]
+|===
+| Value | API | Description
+
+| Transpose
+| `transpose`
+| Pitch offset of the note in semitones, independent of the key
+
+| Mute
+| `isMuted`
+| Note is muted
+
+|===
+
+== Play
+
+Plays the selected track with the encoders.
+Enter it with encoder 6 in mode selection (short press SHIFT), the mode selection shows a piano keyboard with `PLAY`.
+The Play mode has several modes for playing: Notes and Chords.
+Select the mode in the Play SHIFT page, the dials and everything that turning does are the same in all modes.
+
+The encoders are numbered 1-16, left to right, top to bottom.
+
+=== Notes
+
+Pressing an encoder plays a note, releasing it ends the note.
+The notes go to the selected track like the notes of a keyboard, so they are also recorded.
+
+The 16 encoders hold 16 keys of the scale: the bottom left encoder (13) plays the root key of the selected octave, the keys go up to the right and row by row upwards to the top right encoder (4).
+With the scale off (chromatic) they are 16 semitones from the root key.
+Keys above 127 stay dark.
+
+Scale and root key are the ones of the sequencer and of the project in Bitwig, see <<Sequencer SHIFT>>: changing them here changes them there and the other way round.
+
+*Display*
+
+* Grid: name of the key of each encoder in a small font, black keys with sharps or flats by the scale.
+* Header: two rows above the grid, separated from it by a line.
+** Top row: the play icon on the left, the track in the center, root key and short name of the scale on the right (e.g. `C Maj`), `Chrom` with the scale off.
+** Bottom row: the icon of the mode on the left, the velocity in the center (`V:100`), the lowest key (encoder 13) on the right (e.g. `C3`).
+
+*Lights*
+
+Like the pads of other controllers the encoders show the notes the selected track plays, not the presses: whatever plays the note, the encoders, the sequencer, a clip or another controller.
+
+[cols="1,2"]
+|===
+| White | key the track is playing
+| Blue | root key
+| Dim white | other key
+| Off | no key (above 127)
+|===
+
+*Turning*
+
+Pressing still plays the note of the encoder, turning changes these values:
+
+[cols="1,1,1,1,1"]
+|===
+|  | 1 |  2 |  3 | 4
+
+| *Row 1*
+| *Octave* (1): -2 to 8, octave 3 holds middle C (C3, MIDI 60)
+| *Root Key* (2): C to B, by semitones
+| *Scale* (3): the scales of Bitwig in their order, the leftmost position is chromatic (scale off). Turning left from the first scale turns the scale off, turning right from chromatic turns it on with the first scale
+| *Track* (4): select track
+
+| *Row 2*
+| *Velocity* (5): velocity of the notes played from then on, 1-127, 100 initially. A held note keeps its velocity
+|
+| *Scale Lock* (7): turning right locks the chords of the Chords mode to the scale, turning left unlocks them, see <<Scale Lock>>
+| *Clip Length* (8): changes the loop length of the clip of the sequencer by one beat, down to 1 beat
+
+| *Row 3*
+|
+|
+| *Overdub* (11): turning right turns the clip launcher overdub on, turning left off
+| *Play* (12): turning right starts the transport, turning left stops it
+
+| *Row 4*
+| *Mode* (13): turning right switches to the Chords mode, turning left to the Notes mode
+|
+|
+|
+|===
+
+Each change shows an overlay with the new value, the ring of the encoder shows the value for a second before it goes back to the key light.
+The rings: octave as an orange dot, root key as a pink dot, scale with its notes in yellow and the root in pink, track as a dot in the color of the track, velocity as a coral fill, scale lock yellow while locked and dim yellow while not, clip length yellow, Play green or very dim green, Overdub red or dim red.
+
+=== Chords
+
+Pressing an encoder plays a whole chord, releasing it ends the chord.
+Turning works as in the Notes mode, so octave, root key, scale, track and velocity change the same way.
+
+Each encoder holds a chord slot, slot 1 on the bottom left encoder (13), going up to the right and row by row upwards to slot 16 on the top right.
+All chords are on the root key of the selected octave, so octave and root key transpose all of them.
+
+A chord is a list of 1 to 8 intervals in semitones from the root key, `0` is the root key, e.g. `0,4,7` for a major triad, `-12,-7,0,24` for a wide voicing or `2,5,9` for the minor triad on the second.
+Notes outside 0-127 are left out.
+
+The chords are kept in the project, in the document setting *Chords* (category *Play*) in the Studio I/O panel, as one text: the intervals of a chord separated by commas, the chords separated by semicolons, e.g. `0,4,7;0,3,7;...`.
+Spaces, invalid numbers and duplicates are ignored, intervals beyond the 8th are left out, an empty slot plays the root key alone and slots missing at the end keep their default.
+The chords can also be edited on the Oxi, see <<Chord Edit>>.
+
+A new project starts with chords on the root that rise from the bottom left to the top right:
+`C5 C Cm F/C Ab/C Cmaj7 Cm7 C7 C7sus4 Cadd9 Cm7 Cmaj7 C9 Cmaj9 Cm9 C` (in C).
+
+Chords on neighbouring encoders share notes.
+A note that two held chords have in common is struck once and ends when the last chord holding it is released, so letting go of one chord never cuts a note of another one.
+
+The display and the lights are as in the Notes mode, with these differences:
+
+* Grid: the name of the chord, e.g. `Cm7`, with the bass if it is not the root and fits, e.g. `F/C`, see <<Chord Names>>. The root key is tried as root first. A chord without a known name shows the interval of its two pitch classes from the lowest note, e.g. `F-M2`, otherwise the lowest key with a dot, e.g. `G1.`.
+* White: all notes of the chord are playing.
+* Teal: every chord, as all are on the root key.
+
+==== Scale Lock
+
+By default the chords play as stored, whatever the scale.
+Turn encoder 7 right to lock the chords to the scale and left to unlock them, or press it on the SHIFT page to toggle the lock.
+The lock is off in a new project and kept in the project.
+While locked the chords stay inside the scale:
+
+* In a scale of 7 notes (Major, Minor, the modes, Harmonic, Jazz Minor, ...) a note outside the scale keeps its role in the chord and takes the size the scale gives it: a third stays the third of the scale, a seventh the seventh and so on.
+So `Cm` plays `C` in C major and `C` plays `Cm` in C minor, `Cmaj7` becomes `Cm7` in C minor.
+Notes between two degrees count as flat: a minor second as second, a tritone as fifth, a minor sixth as sixth.
+* In the other scales (pentatonic, blues, whole tone, triads, diminished) a note outside the scale moves to the nearest note of the scale, the lower one of two equally near.
+* Notes that end up the same are played once.
+
+The grid shows the names of the chords as they play.
+In the Chords mode a small padlock right of the mode icon (bottom header row, on the SHIFT page in the title) shows the lock: closed while locked, open while not. The Notes and the chord edit mode don't show it.
+With the scale off (`Chrom`) the lock changes nothing.
+The chord edit mode always plays and shows the chords as stored, the lock doesn't change the stored chords.
+
+=== Chord Edit
+
+In the Chords mode, pressing the Chords encoder (14) on the SHIFT page again enters the chord edit mode, its icon shows a pencil next to the chord.
+Pressing it once more goes back to playing the chords, selecting the Notes mode ends the edit mode as well.
+
+In the edit mode turning the encoders does nothing, encoder 13 doesn't switch the mode either, the dials of the Chords mode (octave, root key, scale, ...) don't work, change them on the SHIFT page.
+The chords are edited like the steps of the <<Chord Sequencer>>:
+
+* Pressing an encoder plays its chord, releasing it ends the chord.
+* Holding it longer than a click opens its notes on the 8 encoders of the other half, slot 1 is the lowest note. The title shows the chord name.
+* Turning the held encoder selects the quality of the chord above its lowest note: major, minor, dim, aug, sus2, sus4, 5, 6, m6, 7, maj7, m7, m7b5, dim7, add9, 9.
+* Slot 1 turned transposes the whole chord in the scale, turned while pressed it moves the lowest note alone in the scale, never reaching the second note.
+* The other slots move their note in the scale, turned while pressed by semitones. A note pushes its neighbours instead of passing them, it never passes the lowest note.
+* A click on the next empty slot (lit dim, `+`) adds the next scale key above the chord, a click on a note other than the lowest removes it. A chord has at most 8 notes.
+* Every edit strikes the chord again, so you hear the result while holding it.
+
+Each slot shows the interval from the root key, e.g. `-12` or `+7`, above the key it plays, `--` for a key outside 0-127.
+The held encoder is white, the other chords dim teal, white while all their notes play.
+Edits are kept in the document setting *Chords* right away.
+
+=== Play SHIFT
+
+Hold SHIFT to enter the SHIFT page, release it to go back.
+Encoders 1-5 are the same dials as in the Notes mode, their rings always show the values and the cells the values in a small font, centered.
+The title shows the play icon and the icon of the mode on the left (in the Chords mode with the scale lock padlock), the track in the center and the scale on the right.
+
+[cols="1,1,1,1,1"]
+|===
+|  | 1 |  2 |  3 | 4
+
+| *Row 1*
+| *Octave* (1): the cell shows the octave with its sign, e.g. `+3`, `-2` or `0`
+| *Root Key* (2): the cell shows the root key
+| *Scale* (3): as in the Notes mode, a click also turns the scale on and off. The cell shows the short name of the scale, `Chrom` with the scale off
+| *Track* (4): select track
+
+| *Row 2*
+| *Velocity* (5): the cell shows `V:` and the velocity
+|
+| *Scale Lock* (7): pressing turns the scale lock of the Chords mode on and off, see <<Scale Lock>>. The ring is yellow while locked and dim yellow while not, the cell shows a closed or an open padlock
+| *Clip Length* (8): as in the sequencer, turn changes the length in whole bars, press and turn in beats down to 1 beat, a click doubles the clip content. The cell shows the number of pages of the sequencer (`P:2`)
+
+| *Row 3*
+|
+|
+| *Overdub* (11): pressing toggles the clip launcher overdub, as in the clip launcher
+| *Play* (12): pressing starts the transport, as in the clip launcher
+
+| *Row 4*
+| *Notes* (13): pressing selects the Notes mode, the current mode is inverted
+| *Chords* (14): pressing selects the Chords mode, pressing it again toggles the chord edit mode, see <<Chord Edit>>
+|
+| *Capture* (16): pressing captures the chords of the focused clip into the chord slots, see <<Chord Capture>>. The cell shows a viewfinder
+|===
+
+Encoder 15 is kept for the modes to come.
+
+==== Chord Capture
+
+Pressing encoder 16 on the SHIFT page reads the chords of the clip in the focused launcher slot of the selected track and stores them in the chord slots, from slot 1 (bottom left) upwards:
+
+* Only notes starting in the loop of the clip count, within its first 32 bars.
+* Notes starting within 0.1 beats of each other form a chord, so a slightly humanized chord still counts, strummed notes further apart don't.
+* Single notes are skipped, a bass line or a melody fills no slot.
+* Each chord is captured once, in the order it first appears, repeats are skipped. A chord keeps its lowest 8 notes.
+* At most 16 chords, later ones are ignored. With fewer, the slots above keep their chords.
+* The intervals are taken from C3, so with root key C in octave 3 the captured chords play their own notes, other root keys and octaves transpose them.
+
+After a capture the Chords mode is selected (leaving the chord edit mode) and an overlay shows the number of chords, the ring of encoder 16 lights up for a moment.
+Without a clip or without chords nothing changes and the overlay tells so.
+The captured chords are kept in the document setting *Chords* like edited ones.
+
+== Other TODOs
+
+* [ ] Midi Feedback Possible for Channels > 1
+
+== Mixer Mode
+
+* [ ] Track/Project Remotes can be optionally excluded
+

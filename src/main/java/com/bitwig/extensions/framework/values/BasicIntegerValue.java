@@ -12,6 +12,13 @@ public class BasicIntegerValue implements SettableIntegerValue {
     private int value;
     private final List<IntegerValueChangedCallback> callbacksList = new ArrayList<>();
     
+    public BasicIntegerValue() {
+    }
+    
+    public BasicIntegerValue(final int value) {
+        this.value = value;
+    }
+    
     @Override
     public void set(final int value) {
         if (this.value != value) {
