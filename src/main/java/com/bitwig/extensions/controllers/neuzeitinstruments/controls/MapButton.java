@@ -12,11 +12,11 @@ public class MapButton {
     private final HardwareButton button;
     private final int midiStatusValue;
     
-    public MapButton(final int index, final MidiStatus midiStatus, final int channel, final int noteNr,
+    public MapButton(final MidiStatus midiStatus, final int channel, final int noteNr,
         final String name, final HardwareSurface surface, final DropMidiProcessor midiProcessor) {
         this.ccNr = noteNr;
         this.midiStatusValue = midiStatus.getStatus(channel);
-        button = surface.createHardwareButton("%s-%d".formatted(name, index + 1));
+        button = surface.createHardwareButton(name);
         midiProcessor.assignCcAction(button, channel, noteNr);
         
         final MidiIn midiIn = midiProcessor.getMidiIn();
@@ -28,7 +28,7 @@ public class MapButton {
             button.releasedAction().setActionMatcher(midiIn.createCCActionMatcher(channel, noteNr, 0x0));
         }
         
-        final OnOffHardwareLight light = surface.createOnOffHardwareLight("%s-light-%d".formatted(name, index + 1));
+        final OnOffHardwareLight light = surface.createOnOffHardwareLight("%s LIGHT".formatted(name));
         button.setBackgroundLight(light);
         button.isPressed().markInterested();
         

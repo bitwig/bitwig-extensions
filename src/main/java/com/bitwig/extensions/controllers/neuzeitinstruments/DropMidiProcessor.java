@@ -53,8 +53,8 @@ public class DropMidiProcessor {
     private Optional<String> getKeyboardFilter(final String index, final String defaultValue) {
         final SettableEnumValue preferenceValue = this.host.getPreferences().getEnumSetting(
             "Keyboard Channel", "Notes", Stream.concat(
-                    Stream.of("Off"), IntStream.rangeClosed(1, 15) //
-                        .filter(v -> v != 2) //
+                    Stream.of("Off"), IntStream.rangeClosed(1, 12) //
+                        .filter(v -> v > 8 || v % 2 == 1) // even channels 2-8 carry push notes
                         .mapToObj(String::valueOf)) // convert int → String
                 .toArray(String[]::new), defaultValue);
         preferenceValue.markInterested();
