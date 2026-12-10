@@ -17,6 +17,7 @@ public class HwElements {
     
     public static final String PREF_BUTTON = "Buttons";
     public static final String PREF_CONTROLLER = "Controller";
+    private static final int CHANNEL_PAIRS = 4;
     private final List<DropColorButton> layer1Buttons = new ArrayList<>();
     private final List<DropColorButton> layer2Buttons = new ArrayList<>();
     private final DropButton gridLeftButton;
@@ -74,6 +75,23 @@ public class HwElements {
         new DawControlInfo("BTN B", 0x54) //
     );
     
+    /**
+     * Builds the element name "Ln TYPE row-col" (faders: "Ln FADER col"). The A/B side of the table entry selects the
+     * layer within the channel pair: A is the odd layer, B the even one. Example: "ROT A-2" in pair 1, index 4 gives
+     * "L3 ROT 2-5".
+     */
+    private static String elementName(final DawControlInfo info, final int pair, final String typeSuffix,
+        final int index) {
+        final String[] parts = info.name().split(" "); // e.g. {"ROT", "A-2"}, {"FADER", "B"}, {"BTN", "A"}
+        final String type = parts[0] + typeSuffix;
+        final int layer = pair * 2 + (parts[1].charAt(0) == 'A' ? 1 : 2);
+        if (parts[0].equals("FADER")) {
+            return "L%d %s %d".formatted(layer, type, index + 1);
+        }
+        final String row = parts[1].length() > 2 ? parts[1].substring(2) : "1";
+        return "L%d %s %s-%d".formatted(layer, type, row, index + 1);
+    }
+
     public HwElements(final HardwareSurface surface, final DropMidiProcessor midiProcessor, final ControllerHost host) {
         for (int i = 0; i < 20; i++) {
             layer1Buttons.add(new DropColorButton(i, 88 + i, "L1BUTTON", surface, midiProcessor));
@@ -85,29 +103,35 @@ public class HwElements {
         this.gridUpButton = new DropButton(0, 85, "NAV_UP", surface, midiProcessor);
         this.gridDownButton = new DropButton(0, 86, "NAV_DOWN", surface, midiProcessor);
         
-        for (final DawControlInfo knobInfo : DAW_KNOBS) {
-            for (int i = 0; i < 8; i++) {
-                mappingKnobs.add(
-                    new DropRemoteMapControl(i, 0, knobInfo.getValue(i), knobInfo.name(), surface, midiProcessor));
-            }
-        }
-        for (final DawControlInfo knobInfo : DAW_PUSH_ENCODERS) {
-            for (int i = 0; i < 8; i++) {
-                mappingButtons.add(
-                    new MapButton(
-                        i, MidiStatus.NOTE_ON, 1, knobInfo.getValue(i), knobInfo.name(), surface,
+        // Each channel pair (1/2, 3/4, 5/6, 7/8) carries two layers. The even channel of the pair (index 0, 2, 4, 6)
+        // carries knob turns and faders, the odd channel (index 1, 3, 5, 7) carries pushes and push buttons.
+        // The CC/note numbers are identical in every pair.
+        for (int pair = 0; pair < CHANNEL_PAIRS; pair++) {
+            final int turnChannel = pair * 2;
+            final int pushChannel = pair * 2 + 1;
+            for (final DawControlInfo knobInfo : DAW_KNOBS) {
+                for (int i = 0; i < 8; i++) {
+                    mappingKnobs.add(new DropRemoteMapControl(
+                        turnChannel, knobInfo.getValue(i), elementName(knobInfo, pair, "", i), surface,
                         midiProcessor));
-                mappingKnobs.add(new DropRemoteMapControl(
-                    i, 1, knobInfo.getValue(i), knobInfo.name() + " CC", surface,
-                    midiProcessor));
+                }
             }
-        }
-        for (final DawControlInfo knobInfo : DAW_BUTTONS) {
-            for (int i = 0; i < 8; i++) {
-                mappingButtons.add(
-                    new MapButton(
-                        i, MidiStatus.NOTE_ON, 1, knobInfo.getValue(i), knobInfo.name(), surface,
+            for (final DawControlInfo knobInfo : DAW_PUSH_ENCODERS) {
+                for (int i = 0; i < 8; i++) {
+                    mappingButtons.add(new MapButton(
+                        MidiStatus.NOTE_ON, pushChannel, knobInfo.getValue(i), elementName(knobInfo, pair, "", i),
+                        surface, midiProcessor));
+                    mappingKnobs.add(new DropRemoteMapControl(
+                        pushChannel, knobInfo.getValue(i), elementName(knobInfo, pair, " CC", i), surface,
                         midiProcessor));
+                }
+            }
+            for (final DawControlInfo knobInfo : DAW_BUTTONS) {
+                for (int i = 0; i < 8; i++) {
+                    mappingButtons.add(new MapButton(
+                        MidiStatus.NOTE_ON, pushChannel, knobInfo.getValue(i), elementName(knobInfo, pair, "", i),
+                        surface, midiProcessor));
+                }
             }
         }
     }

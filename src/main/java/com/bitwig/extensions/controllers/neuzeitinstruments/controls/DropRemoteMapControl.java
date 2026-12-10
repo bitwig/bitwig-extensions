@@ -12,12 +12,12 @@ public class DropRemoteMapControl {
     private long lastUpdate;
     private final int channel;
     
-    public DropRemoteMapControl(final int index, final int channel, final int ccNr, final String name,
+    public DropRemoteMapControl(final int channel, final int ccNr, final String name,
         final HardwareSurface surface, final DropMidiProcessor midiProcessor) {
         this.midiProcessor = midiProcessor;
         this.ccNr = ccNr;
         this.channel = channel;
-        final AbsoluteHardwareKnob control = surface.createAbsoluteHardwareKnob("%s-%d".formatted(name, index + 1));
+        final AbsoluteHardwareKnob control = surface.createAbsoluteHardwareKnob(name);
         midiProcessor.assignCcMatcher(control, channel, ccNr);
         control.value().addValueObserver(this::handleKnobAction);
         control.targetValue().addValueObserver(this::handleTargetValueUpdate);
