@@ -161,6 +161,7 @@ com.bitwig.extensions.controllers.softube.console1.definition.SoftubeDaw3Extensi
 com.bitwig.extensions.controllers.softube.console1.definition.SoftubeDaw4ExtensionDefinition
 com.bitwig.extensions.controllers.softube.console1.definition.SoftubeDaw5ExtensionDefinition
 com.bitwig.extensions.controllers.softube.console1.definition.SoftubeDaw6ExtensionDefinition
+com.bitwig.extensions.controllers.softube.console1.definition.SoftubeDawOSDExtensionDefinition
 
 com.bitwig.extensions.controllers.vault.Apex25ControllerDefinition
 com.bitwig.extensions.controllers.vault.Apex49ControllerDefinition
