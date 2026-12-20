@@ -46,6 +46,20 @@ class ClipNotes {
     }
 
     /**
+     * Forgets the note of a cell that was moved to another cell, the clip may report the note at its new cell first.
+     */
+    void forget(final int cell) {
+        notes.remove(cell);
+    }
+
+    /**
+     * @return the notes behind the clip loop, e.g. of a clip that was longer before
+     */
+    List<NoteStep> behindLoop(final int loopSteps) {
+        return notes.values().stream().filter(note -> note.x() >= loopSteps).toList();
+    }
+
+    /**
      * @param loopSteps length of the clip loop in steps
      * @param laneKey   the only key to return, -1 for all keys
      * @return the notes of the steps inside the clip loop, in the order of the steps and from low to high

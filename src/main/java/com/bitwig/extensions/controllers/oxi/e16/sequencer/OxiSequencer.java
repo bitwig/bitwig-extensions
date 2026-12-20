@@ -96,6 +96,7 @@ public class OxiSequencer {
      * Like {@link #moveQueue} for the moves of all notes of the clip.
      */
     private final StepMoveQueue clipMoveQueue = new StepMoveQueue(System::currentTimeMillis);
+    private final ClipShiftQueue clipShiftQueue = new ClipShiftQueue(System::currentTimeMillis);
 
     public OxiSequencer(final OxiViewControl viewControl, final int viewSteps) {
         this.cursorTrack = viewControl.getCursorTrack();
@@ -164,6 +165,7 @@ cursorClip.exists().addValueObserver(exists -> clipCreator.placePendingNotes());
         notifyClipInfo();
         moveQueue.clear();
         clipMoveQueue.clear();
+        clipShiftQueue.clear();
 grid.setHidden(focusSlotEmpty);
         clipCreator.placePendingNotes();
     }
@@ -184,6 +186,7 @@ grid.setHidden(focusSlotEmpty);
     
     private void notifyClipInfo() {
         clipVersion++;
+        clipShiftQueue.clear();
         if (clipInfoListener != null) {
             clipInfoListener.run();
         }
@@ -221,6 +224,7 @@ grid.setHidden(focusSlotEmpty);
     private void handGridChanged(final String name) {
         moveQueue.clear();
         clipMoveQueue.clear();
+        clipShiftQueue.clear();
         calcGrid(cursorClip.getLoopLength().getAsDouble());
         cursorClip.setStepSize(gridValue.getValue());
         wideClip.setStepSize(gridValue.getValue());
@@ -444,6 +448,10 @@ grid.setHidden(focusSlotEmpty);
             for (final StepMoveQueue.QueuedMove move : clipMoveQueue.reported(
                 StepGrid.gridKey(noteStep.x(), noteStep.y()))) {
                 transposeClip(move.targetKey());
+            }
+            final int steps = clipShiftQueue.reported(StepGrid.gridKey(noteStep.x(), noteStep.y()));
+            if (steps != 0) {
+                shiftClip(steps);
             }
         }
     }
@@ -733,6 +741,9 @@ grid.setHidden(focusSlotEmpty);
      * @return true if any note was moved or will be moved
      */
     private boolean transposeClip(final IntUnaryOperator targetKey) {
+        if (clipShiftQueue.isWaiting()) {
+            return false;
+        }
         final List<Integer> queued = clipMoveQueue.queue(WHOLE_CLIP, targetKey);
         if (queued != null) {
             return !queued.isEmpty();
@@ -768,6 +779,60 @@ grid.setHidden(focusSlotEmpty);
             clipMoveQueue.started(WHOLE_CLIP, awaited, new ArrayList<>(newKeys));
         }
         return moved;
+    }
+
+    /**
+     * Shifts all notes of the clip by steps of the grid resolution, in a lane only the notes of the lane. Notes that
+     * leave the loop come back at its other end, see {@link ClipShift}. A shift made before the clip reported the
+     * previous one is made when it has.
+     * <p>
+     * Not for a clip longer than {@link ClipNotes#WINDOW_STEPS} steps, the notes at its end are not known.
+     *
+     * @param inc the number of steps, negative to shift to the left
+     * @return true if the notes were shifted or will be shifted
+     */
+    public boolean shiftClip(final int inc) {
+        if (stepLength > ClipNotes.WINDOW_STEPS || clipMoveQueue.isWaiting(WHOLE_CLIP)) {
+            return false;
+        }
+        if (clipShiftQueue.isWaiting()) {
+            clipShiftQueue.queue(inc);
+            return true;
+        }
+        final Map<Integer, NoteStep> steps = new HashMap<>();
+        final List<ClipShift.Note> notes = new ArrayList<>();
+        for (final NoteStep note : allEditableNotes()) {
+            steps.put(StepGrid.gridKey(note.x(), note.y()), note);
+            notes.add(toShiftNote(note));
+        }
+        final List<ClipShift.Note> fixed =
+            clipNotes.behindLoop(stepLength).stream().map(this::toShiftNote).toList();
+        final ClipShift.Plan plan = ClipShift.plan(notes, fixed, inc, stepLength, ClipNotes.WINDOW_STEPS);
+        if (plan == null || plan.moves().isEmpty()) {
+            return false;
+        }
+        for (final ClipShift.Trim trim : plan.trims()) {
+            final NoteStep note = steps.get(StepGrid.gridKey(trim.x(), trim.key()));
+            // The length first, the offset moves the note later and would push its end into the next one
+            note.setDuration(trim.duration() * gridValue.getValue());
+            if (trim.offset() != note.offset()) {
+                note.setOffset(trim.offset());
+            }
+        }
+        for (final ClipShift.Move move : plan.moves()) {
+            wideClip.moveStep(move.x(), move.key(), move.dx(), 0);
+        }
+        for (final int cell : plan.vacated()) {
+            final NoteStep note = steps.get(cell);
+            grid.forget(note.x() - grid.getWindowStart(), note.y());
+            clipNotes.forget(cell);
+        }
+        clipShiftQueue.started(plan.awaited());
+        return true;
+    }
+
+    private ClipShift.Note toShiftNote(final NoteStep note) {
+        return new ClipShift.Note(note.x(), note.y(), note.offset(), note.duration() / gridValue.getValue());
     }
 
     /**

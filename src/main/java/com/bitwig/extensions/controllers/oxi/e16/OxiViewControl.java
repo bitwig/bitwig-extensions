@@ -1,30 +1,6 @@
 package com.bitwig.extensions.controllers.oxi.e16;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-import com.bitwig.extension.controller.api.Application;
-import com.bitwig.extension.controller.api.BeatTimeFormatter;
-import com.bitwig.extension.controller.api.Clip;
-import com.bitwig.extension.controller.api.ControllerHost;
-import com.bitwig.extension.controller.api.CursorDeviceFollowMode;
-import com.bitwig.extension.controller.api.CursorRemoteControlsPage;
-import com.bitwig.extension.controller.api.CursorTrack;
-import com.bitwig.extension.controller.api.DetailEditor;
-import com.bitwig.extension.controller.api.DeviceBank;
-import com.bitwig.extension.controller.api.DrumPad;
-import com.bitwig.extension.controller.api.DrumPadBank;
-import com.bitwig.extension.controller.api.LauncherColumnBank;
-import com.bitwig.extension.controller.api.LauncherCursorSlot;
-import com.bitwig.extension.controller.api.PinnableCursorDevice;
-import com.bitwig.extension.controller.api.Scene;
-import com.bitwig.extension.controller.api.TimelineStepInputTool;
-import com.bitwig.extension.controller.api.SceneBank;
-import com.bitwig.extension.controller.api.TimeSignatureValue;
-import com.bitwig.extension.controller.api.Track;
-import com.bitwig.extension.controller.api.TrackBank;
-import com.bitwig.extension.controller.api.Transport;
+import com.bitwig.extension.controller.api.*;
 import com.bitwig.extensions.controllers.akai.mpkmk4.display.MpkColor;
 import com.bitwig.extensions.controllers.oxi.e16.layer.RemotesPageControl;
 import com.bitwig.extensions.controllers.oxi.e16.led.OxiRgbColor;
@@ -37,9 +13,13 @@ import com.bitwig.extensions.framework.values.LayoutType;
 import com.bitwig.extensions.framework.values.ValueObject;
 import com.bitwig.extensions.framework.view.OverviewGrid;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 @Component
 public class OxiViewControl {
-    
+
     private final TrackBank trackBank;
     private final CursorTrack cursorTrack;
     private final Track rootTrack;
@@ -52,7 +32,7 @@ public class OxiViewControl {
     private final DrumPadBank focusDrumPad;
     private final DrumPadBank padBank;
     private final DrumPadNames drumPadNames;
-    
+
     private int padBankScrollPosition;
     private final Clip arrangerCursorClip;
     private final List<TrackSpecControl> specControls = new ArrayList<>();
@@ -73,20 +53,26 @@ public class OxiViewControl {
     private final BeatTimeFormatter formatter;
     private final OverviewGrid overviewGrid;
     private int pos;
-    
+
     private final Application application;
     private final LauncherColumnBank columnLauncherBank;
-    /** A single launcher column that always is the cursor track, for the progress of its playing clip. */
+    private final LauncherColumnNavigation columnNavigation;
+    private final StemBank stemBank;
+    /**
+     * A single launcher column that always is the cursor track, for the progress of its playing clip.
+     */
     private final LauncherColumnBank cursorColumnBank;
     private final DetailEditor detailEditor;
     private final TimelineStepInputTool stepInputTool;
     private final ControllerHost host;
-    /** True for a moment after the focused scene is launched, the ring of the scene scroller flashes. */
+    /**
+     * True for a moment after the focused scene is launched, the ring of the scene scroller flashes.
+     */
     private final ValueObject<Boolean> sceneLaunchFlash = new ValueObject<>(false);
     private int sceneLaunchFlashCount = 0;
-    
+
     private static final int SCENE_LAUNCH_FLASH_MS = 500;
-    
+
     public OxiViewControl(ControllerHost host, Transport transport, Application application) {
         this.host = host;
         this.application = application;
@@ -96,12 +82,14 @@ public class OxiViewControl {
         trackBank = host.createTrackBank(4, 6, 4, true);
         final TrackBank maxTrackBank = host.createTrackBank(64, 2, 4, false);
         columnLauncherBank = host.createLauncherColumnBank(4, 6, 4);
+        stemBank = host.createStemBank(16);
+
         cursorColumnBank = host.createLauncherColumnBank(1, 0, 1);
         cursorColumnBank.getItemAt(0).launcherClipProgress().markInterested();
         maxTrackBank.sceneBank().scrollPosition().markInterested();
         maxTrackBank.scrollPosition().markInterested();
         overviewGrid = new OverviewGrid(maxTrackBank);
-        
+
         application.panelLayout().addValueObserver(name -> panelLayout.set(LayoutType.toType(name)));
         focusTrackBank = host.createTrackBank(1, 1, 1);
         cursorTrack = host.createCursorTrack(6, 128);
@@ -114,7 +102,7 @@ public class OxiViewControl {
         scenesBank.scrollPosition().addValueObserver(this::handleSceneScrollPosition);
         final Scene focusScene = scenesBank.getScene(0);
         focusScene.name().addValueObserver(sceneState::set);
-        
+
         arrangerCursorClip = host.createArrangerCursorClip(32, 128);
         detailEditor = host.createDetailEditor();
         stepInputTool = detailEditor.stepInputTool();
@@ -148,20 +136,20 @@ public class OxiViewControl {
                 if (select) {
                     this.selectedTrackIndex.set(index);
                     trackScroll.set(
-                        trackScroll.get().setIndex(trackBank.scrollPosition().get() + selectedTrackIndex.get()));
+                            trackScroll.get().setIndex(trackBank.scrollPosition().get() + selectedTrackIndex.get()));
                 } else if (this.selectedTrackIndex.get() == index) {
                     this.selectedTrackIndex.set(-1);
                 }
             });
         }
-        
+
         columnLauncherBank.followCursorTrack(cursorTrack);
         cursorColumnBank.followCursorTrack(cursorTrack);
         cursorDevice = cursorTrack.createCursorDevice();
         cursorDevice.hasNext().markInterested();
         cursorDevice.hasPrevious().markInterested();
         primaryDevice =
-            cursorTrack.createCursorDevice("DrumDetection", "Pad Device", 16, CursorDeviceFollowMode.FIRST_INSTRUMENT);
+                cursorTrack.createCursorDevice("DrumDetection", "Pad Device", 16, CursorDeviceFollowMode.FIRST_INSTRUMENT);
         padBank = primaryDevice.createDrumPadBank(16);
         for (int i = 0; i < padBank.getSizeOfBank(); i++) {
             final int index = i;
@@ -171,9 +159,9 @@ public class OxiViewControl {
         padBank.scrollPosition().addValueObserver(scrollPosition -> this.padBankScrollPosition = scrollPosition);
         focusDrumPad = primaryDevice.createDrumPadBank(1);
         drumPadNames = new DrumPadNames(primaryDevice);
-        
+
         deviceBank = cursorTrack.createDeviceBank(8);
-        
+
         cursorDevice.hasNext().markInterested();
         cursorDevice.hasPrevious().markInterested();
         final CursorRemoteControlsPage deviceRemotes = cursorDevice.createCursorRemoteControlsPage(8);
@@ -196,22 +184,14 @@ public class OxiViewControl {
             chanelIndex.set("%02d-%02d".formatted(pos + 1, Math.min(pos + 5, this.trackBank.itemCount().get())));
         });
         trackBank.sceneBank().scrollPosition()
-            .addValueObserver(pos -> sceneScroll.set(sceneScroll.get().setIndex(pos)));
+                .addValueObserver(pos -> sceneScroll.set(sceneScroll.get().setIndex(pos)));
         trackBank.sceneBank().itemCount().addValueObserver(items -> sceneScroll.set(sceneScroll.get().setSize(items)));
         overviewGrid.setUpFocusScene(trackBank);
 
         // Keep the column launcher bank aligned with the track bank that the navigation controls scroll.
-        columnLauncherBank.scrollPosition().markInterested();
+        columnNavigation = new LauncherColumnNavigation(host, trackBank, columnLauncherBank);
         columnLauncherBank.sceneBank().scrollPosition().markInterested();
-        trackBank.scrollPosition().addValueObserver(this::syncColumnTrackScroll);
-        columnLauncherBank.itemCount().addValueObserver(count -> syncColumnTrackScroll(trackBank.scrollPosition().get()));
         trackBank.sceneBank().scrollPosition().addValueObserver(this::syncColumnSceneScroll);
-    }
-
-    private void syncColumnTrackScroll(final int position) {
-        if (columnLauncherBank.scrollPosition().get() != position) {
-            columnLauncherBank.scrollPosition().set(position);
-        }
     }
 
     private void syncColumnSceneScroll(final int position) {
@@ -219,7 +199,28 @@ public class OxiViewControl {
             columnLauncherBank.sceneBank().scrollPosition().set(position);
         }
     }
-    
+
+    /**
+     * Scrolls the visible scenes without changing the focused scene, see {@link #focusVisibleScene}.
+     */
+    public void scrollSceneView(final int amount) {
+        trackBank.sceneBank().scrollBy(amount);
+    }
+
+    /**
+     * Moves the focus to the nearest visible scene if {@link #scrollSceneView} scrolled the focused one out of view.
+     * Otherwise the next scene navigation would scroll back to it.
+     */
+    public void focusVisibleScene() {
+        final int first = trackBank.sceneBank().scrollPosition().get();
+        final int last = first + trackBank.sceneBank().getSizeOfBank() - 1;
+        final SettableIntegerValue focus = focusTrackBank.sceneBank().scrollPosition();
+        final int visible = Math.max(first, Math.min(last, focus.get()));
+        if (visible != focus.get()) {
+            focus.set(visible);
+        }
+    }
+
     private void handleSceneScrollPosition(final int pos) {
         final int trackBankPosition = trackBank.sceneBank().scrollPosition().get();
         if (pos < trackBankPosition) {
@@ -229,7 +230,7 @@ public class OxiViewControl {
         }
         //focusClip.setSelectedSlotIndex(pos);
     }
-    
+
     private void prepareTrack(final Track track) {
         track.arm().markInterested();
         track.exists().markInterested();
@@ -238,34 +239,36 @@ public class OxiViewControl {
         track.isQueuedForStop().markInterested();
         track.isStopped().markInterested();
     }
-    
+
     private void handleSelectedInMixer(final int index, final boolean selectedInMixer) {
         if (selectedInMixer) {
             focusDrumPad.scrollPosition().set(padBankScrollPosition + index);
         }
     }
-    
+
     public ValueObject<LayoutType> getPanelLayout() {
         return panelLayout;
     }
-    
+
     public ValueObject<PageState> getTrackScroll() {
         return trackScroll;
     }
-    
+
     public ValueObject<PageState> getTrackBankScroll() {
         return trackBankScroll;
     }
-    
+
     public ValueObject<PageState> getSceneScroll() {
         return sceneScroll;
     }
-    
+
     public ValueObject<Boolean> getSceneLaunchFlash() {
         return sceneLaunchFlash;
     }
-    
-    /** Launches the focused scene and flashes the ring of the scene scroller. */
+
+    /**
+     * Launches the focused scene and flashes the ring of the scene scroller.
+     */
     public void launchFocusScene() {
         focusTrackBank.sceneBank().getScene(0).launch();
         final int flash = ++sceneLaunchFlashCount;
@@ -276,35 +279,35 @@ public class OxiViewControl {
             }
         }, SCENE_LAUNCH_FLASH_MS);
     }
-    
+
     public ValueObject<OxiRgbColor> getCursorTrackColor() {
         return cursorTrackColor;
     }
-    
+
     public boolean hasQueuedClips(final int sceneIndex) {
         return overviewGrid.hasQueuedScenes(sceneIndex);
     }
-    
+
     public RemotesPageControl getTrackPageControl() {
         return trackPageControl;
     }
-    
+
     public RemotesPageControl getDevicePageControl() {
         return devicePageControl;
     }
-    
+
     public RemotesPageControl getProjectPageControl() {
         return projectPageControl;
     }
-    
+
     public BasicStringValue getChanelIndex() {
         return chanelIndex;
     }
-    
+
     public BeatTimeFormatter getFormatter() {
         return formatter;
     }
-    
+
     /**
      * Formats a beat time in the project's time signature.
      *
@@ -321,81 +324,89 @@ public class OxiViewControl {
         }
         return formatter.formatBeatTime(beatTime, isAbsolute, numerator, denominator, ticks).trim();
     }
-    
+
     public Application getApplication() {
         return application;
     }
-    
+
     public Transport getTransport() {
         return transport;
     }
-    
+
     public DetailEditor getDetailEditor() {
         return detailEditor;
     }
-    
+
     public TimelineStepInputTool getStepInputTool() {
         return stepInputTool;
     }
-    
+
     public DeviceBank getDeviceBank() {
         return deviceBank;
     }
-    
+
     public List<TrackSpecControl> getSpecControls() {
         return specControls;
     }
-    
+
     public BasicStringValue getSceneState() {
         return sceneState;
     }
-    
+
     public ObserveList<String> getTrackNameList() {
         return trackNameList;
     }
-    
+
     public DrumPadBank getPadBank() {
         return padBank;
     }
-    
+
     public TrackBank getTrackBank() {
         return trackBank;
     }
-    
+
     public CursorTrack getCursorTrack() {
         return cursorTrack;
     }
-    
+
     public TrackBank getFocusTrackBank() {
         return focusTrackBank;
     }
-    
+
     public PinnableCursorDevice getCursorDevice() {
         return cursorDevice;
     }
-    
+
     public DrumPadNames getDrumPadNames() {
         return drumPadNames;
     }
-    
+
     public PinnableCursorDevice getPrimaryDevice() {
         return primaryDevice;
     }
-    
+
     public Track getRootTrack() {
         return rootTrack;
     }
-    
+
     public BasicIntegerValue getSelectedTrackIndex() {
         return selectedTrackIndex;
     }
-    
+
     public DrumPadBank getFocusDrumPad() {
         return focusDrumPad;
     }
-    
+
     public LauncherColumnBank getColumnLauncherBank() {
         return columnLauncherBank;
+    }
+
+    public StemBank getStemBank() {
+        return stemBank;
+    }
+
+    public LauncherColumnNavigation getColumnNavigation() {
+        return columnNavigation;
     }
 
     /**
@@ -404,7 +415,7 @@ public class OxiViewControl {
     public double getCursorClipProgress() {
         return cursorColumnBank.getItemAt(0).launcherClipProgress().get();
     }
-    
+
     /**
      * @return the slot focused in the clip launcher, empty or not. The cursor clip stays on the last clip when an
      * empty slot is focused.
@@ -412,9 +423,9 @@ public class OxiViewControl {
     public LauncherCursorSlot getCursorSlot() {
         return cursorSlot;
     }
-    
+
     public Clip getCursorClip() {
         return cursorClip;
     }
-    
+
 }

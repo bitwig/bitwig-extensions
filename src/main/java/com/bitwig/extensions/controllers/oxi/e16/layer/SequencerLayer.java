@@ -106,6 +106,8 @@ public class SequencerLayer extends OxiLayer implements ScreenOverlay {
     private int pingValue;
     /** Degrees the page was transposed since shift was pressed. */
     private int transposeTotal;
+    /** Steps the clip was shifted since shift was pressed. */
+    private int clipShiftTotal;
 
     public static final String SCALE_MODE_CHROMATIC = "Chromatic";
     public static final String SCALE_MODE_SCALE = "Scale";
@@ -225,6 +227,7 @@ public class SequencerLayer extends OxiLayer implements ScreenOverlay {
         resetModeHandlers();
         if (shiftPressed) {
             transposeTotal = 0;
+            clipShiftTotal = 0;
         }
         // The sub layers are created after the shift layer and would override its bindings
         currentSubLayer.setIsActive(!shiftPressed);
@@ -305,6 +308,7 @@ public class SequencerLayer extends OxiLayer implements ScreenOverlay {
                             transposePage(inc, pressed);
                         }
                     }
+                    case OFFSET -> shiftClip(inc);
                     case DURATION -> changeAllDurations(inc, pressed);
                     case RANDOM -> changeAllChances(inc);
                     case VELOCITY, RELEASE_VELOCITY, VELOCITY_SPREAD -> changeAllVelocities(shown, inc);
@@ -312,7 +316,7 @@ public class SequencerLayer extends OxiLayer implements ScreenOverlay {
                     case REPEAT -> changeAllRepeatValues(inc, pressed);
                     case REPEAT_CURVE, REPEAT_VELOCITY, REPEAT_VELOCITY_CURVE -> changeAllBipolar(shown, inc);
                     default -> {
-                        // Copy, offset, recurrence and occurrence have no change of all notes
+                        // Copy, recurrence and occurrence have no change of all notes
                     }
                 }
             });
@@ -337,6 +341,17 @@ public class SequencerLayer extends OxiLayer implements ScreenOverlay {
             // An octave counts as the number of degrees of the scale
             transposeTotal += octaves ? inc * Integer.bitCount(sequencer.getScale().getMask()) : inc;
             notifyOverlay("Transpose", "%+d".formatted(transposeTotal));
+        }
+    }
+
+    /**
+     * Shifts all notes of the clip by steps, in a lane the notes of the focus note. The overlay shows the steps since
+     * shift was pressed.
+     */
+    private void shiftClip(final int inc) {
+        if (sequencer.shiftClip(inc)) {
+            clipShiftTotal += inc;
+            notifyOverlay("Shift Steps", clipShiftTotal == 0 ? "0" : "%+d".formatted(clipShiftTotal));
         }
     }
 

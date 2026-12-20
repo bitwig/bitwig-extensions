@@ -23,6 +23,7 @@ public class CellScreenConfiguration extends ScreenConfiguration {
         cells[3] = new Cell(OxiStaticImages.LAUNCH_ICON, "LNCH");
         cells[4] = new Cell(OxiStaticImages.SEQ_ICON, "SEQ");
         cells[5] = new Cell(OxiStaticImages.PLAY_ICON, "PLAY");
+        cells[6] = new Cell(OxiStaticImages.STEM_ICON, "STEM");
         cells[7] = new Cell(OxiStaticImages.OXI_EXIT, "Exit");
         needsUpdate = true;
     }
