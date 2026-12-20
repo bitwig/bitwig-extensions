@@ -35,6 +35,7 @@ public class LayerCollection {
         // Shares the scale with the sequencer, which keeps it in sync with the project, and edits the same clip
         layerMap.put(OxiLayerId.PLAY,
             new PlayLayer(layers, viewControl, hwElements, midiProcessor, this, sequencerLayer.getSequencer()));
+        layerMap.put(OxiLayerId.STEM, new StemLayer(layers, viewControl, hwElements, midiProcessor, this));
     }
     
     @Activate

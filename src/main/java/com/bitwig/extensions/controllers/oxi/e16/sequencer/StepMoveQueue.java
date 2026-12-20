@@ -117,6 +117,14 @@ class StepMoveQueue {
     }
 
     /**
+     * @return true while the step waits for the clip to report its notes
+     */
+    boolean isWaiting(final int index) {
+        final Pending move = pending.get(index);
+        return move != null && clock.getAsLong() - move.time <= TIMEOUT_MS;
+    }
+
+    /**
      * Forgets all moves, the steps show other notes now.
      */
     void clear() {

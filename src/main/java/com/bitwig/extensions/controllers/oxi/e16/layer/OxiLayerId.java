@@ -8,5 +8,6 @@ public enum OxiLayerId {
     REMOTES,
     LAUNCHER,
     SEQUENCER,
-    PLAY;
+    PLAY,
+    STEM;
 }

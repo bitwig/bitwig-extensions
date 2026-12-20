@@ -21,7 +21,7 @@ public class OxiE16ExtensionDefinition extends ControllerExtensionDefinition {
 
     @Override
     public String getVersion() {
-        return "0.9";
+        return "1.1";
     }
 
     @Override

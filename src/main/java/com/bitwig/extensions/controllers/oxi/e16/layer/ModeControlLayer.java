@@ -41,6 +41,10 @@ public class ModeControlLayer extends Layer {
         encoder6.getPushButton().bindPressed(this, () -> layerCollection.switchLayer(OxiLayerId.PLAY));
         this.addBinding(new EncoderRingPatternBinding(FixedPattern.WHITE_LED, encoder6.getRingLED()));
         
+        OxiEncoder encoder7 = hwElements.getEncoders().get(6);
+        encoder7.getPushButton().bindPressed(this, () -> layerCollection.switchLayer(OxiLayerId.STEM));
+        this.addBinding(new EncoderRingPatternBinding(FixedPattern.WHITE_LED, encoder7.getRingLED()));
+        
         OxiEncoder encoder8 = hwElements.getEncoders().get(7);
         encoder8.getPushButton().bindPressed(
             this, () -> {
@@ -49,7 +53,7 @@ public class ModeControlLayer extends Layer {
             });
         midiProcessor.addRestoreModeListener(() -> setIsActive(true));
         this.addBinding(new EncoderRingPatternBinding(FixedPattern.RED_LED, encoder8.getRingLED()));
-        disable(hwElements, 6, 8, 9, 10, 11, 12, 13, 14, 15);
+        disable(hwElements, 8, 9, 10, 11, 12, 13, 14, 15);
     }
     
     
